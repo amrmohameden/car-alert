@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نبّه صاحب العربية</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d1f;--mut:#6b6b70;--red:#d8392b;--grn:#1f8a4c;--amb:#c77d0a;--line:#e3e0d8}
+@media(prefers-color-scheme:dark){:root{--bg:#141414;--card:#202020;--ink:#f2f2f2;--mut:#a0a0a5;--line:#333}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:20px}
+main{width:100%;max-width:420px}
+h1{font-size:22px;margin:8px 0 4px}
+p.sub{color:var(--mut);margin:0 0 20px;font-size:15px}
+button{display:block;width:100%;font:inherit;font-size:18px;font-weight:600;padding:18px;margin:0 0 12px;border:0;border-radius:14px;color:#fff;cursor:pointer}
+button:disabled{opacity:.5}
+.b1{background:var(--red)}.b2{background:var(--amb)}.b3{background:var(--grn)}
+textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin:4px 0 12px;resize:vertical}
+#msg{margin-top:14px;padding:14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:16px;display:none;text-align:center}
+small{display:block;color:var(--mut);text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>🚗 عربيتي</h1>
+<p class="sub">اضغط على الزر المناسب وصاحب العربية هيوصله تنبيه على طول.</p>
+<button class="b1" data-t="🚨 عربيتك قافلة على عربية تانية! حد محتاج يخرج." data-p="5">عربيتك قافلة عليّا</button>
+<button class="b2" data-t="⚠️ عربيتك فيها نور أو باب مفتوح." data-p="4">نور أو باب مفتوح</button>
+<textarea id="note" rows="2" placeholder="رسالة تانية (اختياري)"></textarea>
+<button class="b3" id="custom">ابعت الرسالة</button>
+<div id="msg"></div>
+<small>صاحب العربية مش هيظهر له رقمك، ولا هيظهرلك رقمه.</small>
+</main>
+<script>
+const TOPIC="amr-car-06add10df427";
+const msg=document.getElementById("msg");
+function show(t){msg.style.display="block";msg.textContent=t}
+async function send(text,prio){
+  let last=0;try{last=+localStorage.getItem("last")||0}catch(e){}
+  if(Date.now()-last<60000){show("استنى دقيقة قبل ما تبعت تاني.");return}
+  document.querySelectorAll("button").forEach(b=>b.disabled=true);
+  try{
+    const r=await fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:TOPIC,title:"تنبيه على عربيتك",message:text,priority:prio,tags:["car"]})});
+    if(!r.ok)throw 0;
+    try{localStorage.setItem("last",Date.now())}catch(e){}
+    show("✅ وصل التنبيه لصاحب العربية. شكرًا!");
+  }catch(e){
+    show("حصلت مشكلة في الإرسال، جرّب تاني.");
+    document.querySelectorAll("button").forEach(b=>b.disabled=false);
+  }
+}
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>send(b.dataset.t,+b.dataset.p));
+document.getElementById("custom").onclick=()=>{
+  const v=document.getElementById("note").value.trim();
+  if(!v){show("اكتب رسالة الأول.");return}
+  send("💬 "+v.slice(0,300),4);
+};
+</script>
+</body>
+</html>
